@@ -5,6 +5,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Starting without `TIME_ZONE`.** Compose passes it empty when it is not set, as on the server,
+  and the API stopped on start instead of using the container's time zone.
+
 ## 1.0.0 - 2026-12-14
 
 ### Added
