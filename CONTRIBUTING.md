@@ -37,6 +37,13 @@ request.
   updates the [README](README.md) if it changes routes, rules or settings.
 - Pin the versions in `requirements.txt` and `requirements-dev.txt`.
 
+## Labels
+
+Each pull request gets one label, which puts it in a category of the release notes
+([.github/release.yml](.github/release.yml)): `breaking-change`, `security`, `enhancement`, `bug`,
+`documentation`, `dependencies` (Dependabot adds it), `maintenance` or `release`. Use
+`skip-changelog` to leave a pull request out of the notes.
+
 ## What never goes in the repository
 
 This repository is public. Do not commit `.env`, Infisical keys, connection strings, server names

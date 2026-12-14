@@ -1,0 +1,36 @@
+# Categories for the release notes GitHub writes ("Generate release notes"), by pull request label.
+# A pull request goes to the first category whose labels it has; those labelled skip-changelog are
+# left out.
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+      - duplicate
+      - invalid
+      - wontfix
+  categories:
+    - title: Breaking changes
+      labels:
+        - breaking-change
+    - title: Security
+      labels:
+        - security
+    - title: Added
+      labels:
+        - enhancement
+    - title: Fixed
+      labels:
+        - bug
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Dependencies
+      labels:
+        - dependencies
+    - title: Maintenance
+      labels:
+        - maintenance
+        - release
+    - title: Other changes
+      labels:
+        - '*'
