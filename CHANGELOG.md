@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-14
+
+### Added
+
+- **Categories in the release notes.** `.github/release.yml` sorts the pull requests by label
+  (breaking changes, security, added, fixed, documentation, dependencies, maintenance), and the
+  contributing guide says which label each pull request gets.
+
 ## [1.0.1] - 2026-12-14
 
 ### Fixed
@@ -30,6 +38,7 @@ follow [Semantic Versioning](https://semver.org/).
 - GPL-3.0 license, CI workflow, contributing guide, security policy, code of conduct, issue and
   pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.2
 [1.0.1]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.0
