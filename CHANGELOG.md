@@ -5,12 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-14
+
 ### Fixed
 
 - **Starting without `TIME_ZONE`.** Compose passes it empty when it is not set, as on the server,
   and the API stopped on start instead of using the container's time zone.
 
-## 1.0.0 - 2026-12-14
+## [1.0.0] - 2026-12-14
 
 ### Added
 
@@ -27,3 +29,7 @@ follow [Semantic Versioning](https://semver.org/).
   (`scripts/up-server.sh`).
 - GPL-3.0 license, CI workflow, contributing guide, security policy, code of conduct, issue and
   pull request templates, and monthly dependency updates (Dependabot).
+
+[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.1
+[1.0.0]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.0
