@@ -5,6 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-14
+
+### Changed
+
+- **The container is called `ilusia-backups-api`.** It was `ilusia-backups-api-api-1`, the name
+  Compose makes from the project and the service.
+
 ## [1.0.2] - 2026-12-14
 
 ### Added
@@ -38,7 +45,8 @@ follow [Semantic Versioning](https://semver.org/).
 - GPL-3.0 license, CI workflow, contributing guide, security policy, code of conduct, issue and
   pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.3
 [1.0.2]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.2
 [1.0.1]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.0

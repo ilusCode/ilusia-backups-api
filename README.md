@@ -80,7 +80,7 @@ Environment variables, or Docker secrets in `/run/secrets` for the keys.
 2. Run `./scripts/up.sh`. It reads the Infisical keys from the Keychain entries the Ilusia app
    uses (`ilusia-infisical`), passes them as compose secrets, mounts the folder in the container
    and uses this Mac's time zone, as the Ilusia service does when it runs here.
-3. `docker ps` shows `ilusia-backups-api-api-1` as `(healthy)`, listening on `127.0.0.1:4320`.
+3. `docker ps` shows `ilusia-backups-api` as `(healthy)`, listening on `127.0.0.1:4320`.
 4. In Ilusia, add `BACKUPS_API_URL=http://127.0.0.1:4320` to `local.env` and restart `npm start`.
 
 ## Running it on the server

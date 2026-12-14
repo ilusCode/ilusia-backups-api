@@ -6,6 +6,8 @@ services:
   api:
     build: .
     image: ilusia-backups-api
+    # A fixed name, instead of Compose's ilusia-backups-api-api-1.
+    container_name: ilusia-backups-api
     restart: unless-stopped
     # Only this computer can reach it: the Ilusia service forwards the backups screen to it.
     ports:
