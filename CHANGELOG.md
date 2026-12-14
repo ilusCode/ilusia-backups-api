@@ -1,0 +1,24 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
+follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## 1.0.0 - 2026-12-14
+
+### Added
+
+- `GET /api/backups`, `POST /api/backups` and `POST /api/restore`, with the same answers as the
+  Ilusia service, which forwards them here when its `BACKUPS_API_URL` is set.
+- Backups on start and every 10 minutes, only when the data changed, in the same files and folder
+  as the Ilusia service, with the photos saved once, and the same choice of which to keep.
+- Restoring as a single save through the `state` revision, backing up first and putting back the
+  missing photos.
+- Reads `MONGODB_URI` from Infisical, with its keys as Docker secrets.
+- `GET /health` (MongoDB and the folder), trusted host names, security headers and the API docs
+  off by default.
+- Containers for Kiri on the Mac (`scripts/up.sh`) and for the server, next to Ilusia
+  (`scripts/up-server.sh`).
+- GPL-3.0 license, CI workflow, contributing guide, security policy, code of conduct, issue and
+  pull request templates, and monthly dependency updates (Dependabot).

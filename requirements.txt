@@ -1,0 +1,6 @@
+fastapi==0.168.0
+httpx==0.29.0
+pydantic-settings==2.16.4
+pymongo==4.20.3
+tzdata==2026.6
+uvicorn[standard]==0.57.0
