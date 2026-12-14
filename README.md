@@ -88,7 +88,7 @@ Environment variables, or Docker secrets in `/run/secrets` for the keys.
 Next to the Ilusia container, in `~/ilusia/backups-api`:
 
 ```sh
-git clone -b develop https://github.com/ilusCode/ilusia-backups-api.git ~/ilusia/backups-api
+git clone -b main https://github.com/ilusCode/ilusia-backups-api.git ~/ilusia/backups-api
 cd ~/ilusia/backups-api
 printf 'INFISICAL_PROJECT_ID=...\nINFISICAL_ENV=dev\n' > .env
 ./scripts/up-server.sh

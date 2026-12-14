@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     # The interactive documentation at /docs, off unless asked for.
     enable_docs: bool = False
 
-    @field_validator("backup_folder_label", "time_zone", mode="before")
+    @field_validator("backup_folder_label", mode="before")
     @classmethod
     def empty_is_none(cls, value: object) -> object:
         """Compose passes unset variables as empty."""
@@ -57,7 +57,15 @@ class Settings(BaseSettings):
     @field_validator("time_zone", mode="before")
     @classmethod
     def zone(cls, value: object) -> object:
-        return ZoneInfo(value) if isinstance(value, str) else value
+        """A name such as America/Mexico_City; empty, as compose passes it when unset, is none."""
+        if not value:
+            return None
+        if not isinstance(value, str):
+            return value
+        try:
+            return ZoneInfo(value)
+        except (ValueError, ZoneInfoNotFoundError):
+            raise ValueError(f"Unknown time zone: {value}.") from None
 
 
 @lru_cache
