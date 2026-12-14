@@ -1,0 +1,15 @@
+name: Feature request
+description: An idea for something new, or a change to something that exists.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What is needed?
+      description: What Ilusia needs from the backups API, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could the backups API do it?

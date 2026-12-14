@@ -1,0 +1,9 @@
+# On the server, on top of compose.yaml: start it with scripts/up-server.sh. It uses the server's
+# network, as the Ilusia container does, to reach Infisical and MongoDB there, and listens only on
+# 127.0.0.1, so nothing outside the server reaches it.
+services:
+  api:
+    network_mode: host
+    ports: !reset []
+    environment:
+      UVICORN_HOST: 127.0.0.1

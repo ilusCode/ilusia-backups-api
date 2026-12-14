@@ -1,0 +1,35 @@
+# The backups API on this computer, in Kiri. Start it with scripts/up.sh, which reads the Infisical
+# keys from the macOS Keychain; they reach the container as secrets, never as files on disk.
+name: ilusia-backups-api
+
+services:
+  api:
+    build: .
+    image: ilusia-backups-api
+    restart: unless-stopped
+    # Only this computer can reach it: the Ilusia service forwards the backups screen to it.
+    ports:
+      - "127.0.0.1:4320:4320"
+    environment:
+      INFISICAL_DOMAIN: ${INFISICAL_DOMAIN:?run scripts/up.sh}
+      INFISICAL_PROJECT_ID: ${INFISICAL_PROJECT_ID:?set it in .env}
+      INFISICAL_ENV: ${INFISICAL_ENV:-dev}
+      # What the backups screen shows as the folder.
+      BACKUP_FOLDER_LABEL: ${BACKUP_FOLDER}
+      TIME_ZONE: ${TIME_ZONE:-}
+    volumes:
+      # The folder where Ilusia keeps its backups (BACKUP_FOLDER in .env).
+      - ${BACKUP_FOLDER:?set it in .env}:/data/backups
+    secrets:
+      - infisical_client_id
+      - infisical_client_secret
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  infisical_client_id:
+    environment: INFISICAL_CLIENT_ID
+  infisical_client_secret:
+    environment: INFISICAL_CLIENT_SECRET
