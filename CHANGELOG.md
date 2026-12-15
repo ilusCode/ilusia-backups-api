@@ -5,6 +5,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Tests of reading and restoring the data.** They run the code that talks to MongoDB on one in
+  memory: restoring a backup, finishing a restore cut off halfway, trying again when the app saves
+  at the same moment, and putting back only the missing photos.
+
 ## [1.0.3] - 2026-12-14
 
 ### Changed
