@@ -5,10 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-21
+
 ### Changed
 
 - **Dependencies updated.** FastAPI 0.168.0 → 0.168.3, Uvicorn 0.57.0 → 0.58.0 and, for
   development, Ruff 0.17.7 → 0.17.8; `requirements.lock` regenerated with `scripts/lock.sh`.
+- **CI actions updated.** `actions/checkout` v5 → v7 and `actions/setup-python` v6 → v7.
 
 ## [1.1.0] - 2026-12-21
 
@@ -89,7 +92,8 @@ follow [Semantic Versioning](https://semver.org/).
 - GPL-3.0 license, CI workflow, contributing guide, security policy, code of conduct, issue and
   pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.4...v1.1.0
 [1.0.4]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.3
