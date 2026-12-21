@@ -1,6 +1,9 @@
-"""Reads the database address from Infisical, as the rest of Ilusia does."""
+"""Reads the database address and the internal key from Infisical, as the rest of Ilusia does."""
+
+from dataclasses import dataclass
 
 import httpx
+from pydantic import SecretStr
 
 from app.core.config import Settings
 
@@ -11,8 +14,19 @@ class InfisicalError(RuntimeError):
     """A secret could not be read; the message never carries a key."""
 
 
-async def read_secret(name: str, settings: Settings, client: httpx.AsyncClient) -> str:
-    """Signs in with the machine identity and returns the value of one secret."""
+@dataclass(frozen=True)
+class Secrets:
+    """What the API needs to start."""
+
+    mongodb_uri: str
+    # What the Ilusia service sends in `X-Internal-Key`; never shown.
+    internal_api_key: SecretStr
+
+
+async def read_secrets(
+    names: list[str], settings: Settings, client: httpx.AsyncClient
+) -> dict[str, str]:
+    """Signs in once with the machine identity and returns the value of each secret."""
     domain = settings.infisical_domain
     project = settings.infisical_project_id
     client_id = settings.infisical_client_id
@@ -30,6 +44,7 @@ async def read_secret(name: str, settings: Settings, client: httpx.AsyncClient) 
         ]
         raise InfisicalError(f"Missing settings: {', '.join(missing)}.")
     base = domain.rstrip("/")
+    values: dict[str, str] = {}
     try:
         login = await client.post(
             f"{base}/api/v1/auth/universal-auth/login",
@@ -40,27 +55,37 @@ async def read_secret(name: str, settings: Settings, client: httpx.AsyncClient) 
         )
         if login.status_code != httpx.codes.OK:
             raise InfisicalError(f"Infisical answered {login.status_code} to the sign-in.")
-        response = await client.get(
-            f"{base}/api/v4/secrets/{name}",
-            params={
-                "projectId": project,
-                "environment": settings.infisical_env,
-                "secretPath": "/",
-                "viewSecretValue": "true",
-                "expandSecretReferences": "true",
-            },
-            headers={"Authorization": f"Bearer {login.json()['accessToken']}"},
-        )
+        token = login.json()["accessToken"]
+        for name in names:
+            response = await client.get(
+                f"{base}/api/v4/secrets/{name}",
+                params={
+                    "projectId": project,
+                    "environment": settings.infisical_env,
+                    "secretPath": "/",
+                    "viewSecretValue": "true",
+                    "expandSecretReferences": "true",
+                },
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            if response.status_code != httpx.codes.OK:
+                raise InfisicalError(
+                    f"Infisical answered {response.status_code} when reading {name}."
+                )
+            values[name] = response.json()["secret"]["secretValue"]
     except httpx.HTTPError as error:
         raise InfisicalError(f"Infisical could not be reached ({type(error).__name__}).") from None
-    if response.status_code != httpx.codes.OK:
-        raise InfisicalError(f"Infisical answered {response.status_code} when reading {name}.")
-    return response.json()["secret"]["secretValue"]
+    return values
 
 
-async def mongodb_uri(settings: Settings, transport: httpx.AsyncBaseTransport | None = None) -> str:
-    """The one in the settings if there is one; otherwise, the one in Infisical."""
-    if settings.mongodb_uri:
-        return settings.mongodb_uri.get_secret_value()
-    async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS, transport=transport) as client:
-        return await read_secret("MONGODB_URI", settings, client)
+async def secrets(settings: Settings, transport: httpx.AsyncBaseTransport | None = None) -> Secrets:
+    """Those in the settings, and the ones missing there from Infisical."""
+    given = {"MONGODB_URI": settings.mongodb_uri, "INTERNAL_API_KEY": settings.internal_api_key}
+    values = {name: value.get_secret_value() for name, value in given.items() if value}
+    missing = [name for name in given if name not in values]
+    if missing:
+        async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS, transport=transport) as client:
+            values |= await read_secrets(missing, settings, client)
+    if not values["INTERNAL_API_KEY"].strip():
+        raise InfisicalError("INTERNAL_API_KEY is empty.")
+    return Secrets(values["MONGODB_URI"], SecretStr(values["INTERNAL_API_KEY"]))

@@ -16,7 +16,7 @@ flowchart LR
   N -- "everything else" --> M[("MongoDB")]
   A -- "reads, and restores" --> M
   A --> F[("Backup folder")]
-  A -. "MONGODB_URI" .-> I["Infisical"]
+  A -. "MONGODB_URI, INTERNAL_API_KEY" .-> I["Infisical"]
 ```
 
 ## Routes
@@ -28,19 +28,22 @@ flowchart LR
 | `POST /api/restore` | `{id}` → `{revision}`. Leaves the data as it was in that backup; `400` if it does not exist, `409` if the app kept saving. |
 | `GET /health`       | `{status: "ok"}` when MongoDB and the folder can be used; the container's health check.                  |
 
-Errors answer `{"error": "..."}`, like the Node service: `400`, `409`, and `503` when MongoDB or the
-folder cannot be used.
+Errors answer `{"error": "..."}`, like the Node service: `400`, `403` without the internal key,
+`409`, and `503` when MongoDB or the folder cannot be used.
 
 ## Requests and responses
 
 The API answers only on this computer, so these are for checking it by hand there; in normal use
-the «Respaldos» screen calls the Ilusia service, which forwards these routes here.
+the «Respaldos» screen calls the Ilusia service, which forwards these routes here. Every request
+but `/health` carries the `INTERNAL_API_KEY` secret of Infisical in `X-Internal-Key`;
+`<INTERNAL_API_KEY>` stands for it.
 
 **List the backups,** newest first:
 
 ```http
 GET /api/backups HTTP/1.1
 Host: 127.0.0.1:4320
+X-Internal-Key: <INTERNAL_API_KEY>
 ```
 
 ```http
@@ -65,6 +68,7 @@ one failed.
 ```http
 POST /api/backups HTTP/1.1
 Host: 127.0.0.1:4320
+X-Internal-Key: <INTERNAL_API_KEY>
 Content-Length: 0
 ```
 
@@ -82,6 +86,7 @@ Content-Type: application/json
 ```http
 POST /api/restore HTTP/1.1
 Host: 127.0.0.1:4320
+X-Internal-Key: <INTERNAL_API_KEY>
 Content-Type: application/json
 
 {"id": "2026-12-21T16-30-00-000Z"}
@@ -116,6 +121,7 @@ Content-Type: application/json
 | ------ | -------------------------------------------------------- | -------------------------------------- |
 | `400`  | `{"error": "The backup does not exist."}`                | No backup with that `id`.              |
 | `400`  | `{"error": "The request is not valid."}`                 | The body has no `id`, an `id` longer than 64 characters, or is not JSON. |
+| `403`  | `{"error": "Only the Ilusia service may call this API."}` | Without `X-Internal-Key`, or with another key. |
 | `409`  | `{"error": "The data changed."}`                         | The app kept saving during the restore. |
 | `409`  | `{"error": "The data kept changing while it was read."}` | The app kept saving while the data was read to back it up, when backing up now or before a restore. |
 | `503`  | `{"error": "The database could not be used."}`           | MongoDB did not answer.                |
@@ -140,6 +146,10 @@ Content-Type: application/json
 - **One at a time:** a backup is never made halfway through a restore.
 - Only requests addressed to `localhost` or `127.0.0.1` are served (`ALLOWED_HOSTS`), and the API
   docs are off (`ENABLE_DOCS`).
+- **Only the Ilusia service is answered:** every request but `/health` must carry the
+  `INTERNAL_API_KEY` secret in `X-Internal-Key`, compared in constant time; any other gets `403`
+  and a log line that never shows what was sent. It does not start without the key, and needs
+  Ilusia 1.9.0 or later, which sends it: update Ilusia first.
 
 ## Settings
 
@@ -148,7 +158,8 @@ Environment variables, or Docker secrets in `/run/secrets` for the keys.
 | Variable                  | Default                      | Purpose                                               |
 | ------------------------- | ---------------------------- | ----------------------------------------------------- |
 | `MONGODB_URI`             | (from Infisical)             | The database, if given directly.                      |
-| `INFISICAL_DOMAIN`        |                              | The Infisical server where `MONGODB_URI` lives.       |
+| `INTERNAL_API_KEY`        | (from Infisical)             | The key Ilusia sends, if given directly.              |
+| `INFISICAL_DOMAIN`        |                              | The Infisical server where both secrets live.         |
 | `INFISICAL_PROJECT_ID`    |                              | Ilusia's project, as in its `.infisical.yaml`.        |
 | `INFISICAL_ENV`           | `dev`                        | The environment.                                      |
 | `INFISICAL_CLIENT_ID`     |                              | Machine identity (secret).                            |
@@ -197,7 +208,7 @@ python3.14 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
-MONGODB_URI=... BACKUP_FOLDER=/tmp/backups .venv/bin/uvicorn app.main:app --port 4320 --reload
+MONGODB_URI=... INTERNAL_API_KEY=... BACKUP_FOLDER=/tmp/backups .venv/bin/uvicorn app.main:app --port 4320 --reload
 ```
 
 `requirements.txt` names the packages the API uses; `requirements.lock`, which the container
@@ -216,7 +227,7 @@ app/
   api/backups.py            /api/backups and /api/restore
   api/health.py             /health
   core/config.py            settings (environment and Docker secrets)
-  core/infisical.py         reads MONGODB_URI from Infisical
+  core/infisical.py         reads MONGODB_URI and INTERNAL_API_KEY from Infisical
   core/jsonjs.py            JSON as JavaScript writes it
   services/backups.py       rules: when, which to keep, restoring
   repositories/database.py  MongoDB, with the Node service's save rules

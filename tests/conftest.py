@@ -76,7 +76,13 @@ class MemoryDatabase:
             raise ServerSelectionTimeoutError("no server")
 
 
+# The key the Ilusia service would send; the test clients send it unless a test says otherwise.
+KEY = "key-of-the-tests"
+KEY_HEADER = {"X-Internal-Key": KEY}
+
+
 def settings(**values: Any) -> Settings:
+    values.setdefault("internal_api_key", KEY)
     return Settings(_env_file=None, _secrets_dir=None, **values)
 
 
@@ -98,5 +104,5 @@ def service(database, folder) -> BackupService:
 @pytest.fixture
 def client(database, tmp_path):
     app = create_app(settings(backup_folder=tmp_path / "backups", auto_backups=False), database)
-    with TestClient(app, base_url="http://127.0.0.1:4320") as test_client:
+    with TestClient(app, base_url="http://127.0.0.1:4320", headers=KEY_HEADER) as test_client:
         yield test_client
