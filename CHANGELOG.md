@@ -5,6 +5,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependencies updated.** FastAPI 0.168.0 → 0.168.3, Uvicorn 0.57.0 → 0.58.0 and, for
+  development, Ruff 0.17.7 → 0.17.8; `requirements.lock` regenerated with `scripts/lock.sh`.
+
 ## [1.1.0] - 2026-12-21
 
 ### Security
