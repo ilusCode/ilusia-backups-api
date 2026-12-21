@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-21
+
 ### Security
 
 - **Every package is locked and audited.** `requirements.lock` lists every package the API needs,
@@ -62,7 +64,8 @@ follow [Semantic Versioning](https://semver.org/).
 - GPL-3.0 license, CI workflow, contributing guide, security policy, code of conduct, issue and
   pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.3
 [1.0.2]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.2
 [1.0.1]: https://github.com/ilusCode/ilusia-backups-api/releases/tag/v1.0.1
