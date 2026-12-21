@@ -31,6 +31,96 @@ flowchart LR
 Errors answer `{"error": "..."}`, like the Node service: `400`, `409`, and `503` when MongoDB or the
 folder cannot be used.
 
+## Requests and responses
+
+The API answers only on this computer, so these are for checking it by hand there; in normal use
+the «Respaldos» screen calls the Ilusia service, which forwards these routes here.
+
+**List the backups,** newest first:
+
+```http
+GET /api/backups HTTP/1.1
+Host: 127.0.0.1:4320
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "folder": "/data/backups",
+  "failed": false,
+  "backups": [
+    {"id": "2026-12-21T16-40-00-000Z", "date": "2026-12-21T16:40:00.000Z", "products": 128, "sales": 2045, "customers": 310},
+    {"id": "2026-12-21T16-30-00-000Z", "date": "2026-12-21T16:30:00.000Z", "products": 128, "sales": 2044, "customers": 310}
+  ]
+}
+```
+
+`folder` is `BACKUP_FOLDER_LABEL` when it is set, and `failed` says whether the last attempt to make
+one failed.
+
+**Back up now:**
+
+```http
+POST /api/backups HTTP/1.1
+Host: 127.0.0.1:4320
+Content-Length: 0
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"created": true}
+```
+
+`{"created": false}` when nothing changed since the newest backup.
+
+**Restore one,** by its `id`:
+
+```http
+POST /api/restore HTTP/1.1
+Host: 127.0.0.1:4320
+Content-Type: application/json
+
+{"id": "2026-12-21T16-30-00-000Z"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"revision": 4182}
+```
+
+`revision` is the data's new revision, after the restore.
+
+**Health:**
+
+```http
+GET /health HTTP/1.1
+Host: 127.0.0.1:4320
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"status": "ok"}
+```
+
+**Errors:**
+
+| Status | Body                                                     | When                                   |
+| ------ | -------------------------------------------------------- | -------------------------------------- |
+| `400`  | `{"error": "The backup does not exist."}`                | No backup with that `id`.              |
+| `400`  | `{"error": "The request is not valid."}`                 | The body has no `id`, an `id` longer than 64 characters, or is not JSON. |
+| `409`  | `{"error": "The data changed."}`                         | The app kept saving during the restore. |
+| `409`  | `{"error": "The data kept changing while it was read."}` | The app kept saving while the data was read to back it up, when backing up now or before a restore. |
+| `503`  | `{"error": "The database could not be used."}`           | MongoDB did not answer.                |
+| `503`  | `{"error": "The backup folder could not be used."}`      | The folder cannot be read or written.  |
+
 ## Rules
 
 - **When:** on start and then every 10 minutes, and with «Respaldar ahora» (back up now), only if

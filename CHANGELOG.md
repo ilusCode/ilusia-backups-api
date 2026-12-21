@@ -15,6 +15,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Requests and responses in the README.** An example of what each route receives and answers,
+  errors included, so the API can be understood and checked by hand without reading the code.
+
 - **Tests of reading and restoring the data.** They run the code that talks to MongoDB on one in
   memory: restoring a backup, finishing a restore cut off halfway, trying again when the app saves
   at the same moment, and putting back only the missing photos.
