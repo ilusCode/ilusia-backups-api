@@ -5,6 +5,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- **Only the Ilusia service is answered.** Every request but `/health` must carry the
+  `INTERNAL_API_KEY` secret of Infisical in `X-Internal-Key`, which Ilusia sends from its version
+  1.9.0; any other gets `403 {"error": "Only the Ilusia service may call this API."}`, so another
+  program on the server cannot list, make or restore backups by calling the API directly. The key
+  is compared in constant time and never logged. The API reads it from Infisical with the database
+  address, in the same sign-in, or from `INTERNAL_API_KEY`, and does not start without it. Update
+  Ilusia to 1.9.0 first.
+
 ### Fixed
 
 - **Dependabot proposes updates again.** Its proposals went to `develop`, a branch this repository

@@ -1,6 +1,7 @@
 """The backups API of Ilusia: copies the data every so often, lists the copies and restores them."""
 
 import asyncio
+import hmac
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -15,7 +16,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api import backups, health
 from app.core.config import Settings, get_settings
-from app.core.infisical import InfisicalError, mongodb_uri
+from app.core.infisical import InfisicalError, secrets
 from app.repositories.database import Database, DataChangedError, MongoDatabase
 from app.repositories.folder import BackupFolder
 from app.services.backups import BackupService, MissingBackupError
@@ -28,6 +29,17 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
 }
+
+
+# The header with the key the Ilusia service sends, and the one route that needs no key: the
+# container's health check, which tells nothing about the backups.
+INTERNAL_KEY_HEADER = "X-Internal-Key"
+OPEN_PATHS = {"/health"}
+
+
+def is_internal(given: str | None, key: bytes | None) -> bool:
+    """Whether the request carries the key, compared in constant time."""
+    return bool(key and given) and hmac.compare_digest(given.encode(), key)
 
 
 def error(status_code: int, message: str) -> JSONResponse:
@@ -63,17 +75,21 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if database is not None:
+            if settings.internal_api_key is None:
+                raise InfisicalError("INTERNAL_API_KEY is missing.")
+            app.state.internal_key = settings.internal_api_key.get_secret_value().encode()
             async with run(app, database):
                 yield
             return
         try:
-            uri = await mongodb_uri(settings)
+            found = await secrets(settings)
         except InfisicalError as problem:
             logger.error("Cannot start: %s", problem)
             await asyncio.sleep(settings.startup_retry_seconds)
             raise
+        app.state.internal_key = found.internal_api_key.get_secret_value().encode()
         client: AsyncMongoClient = AsyncMongoClient(
-            uri, serverSelectionTimeoutMS=5000, appname="ilusia-backups-api"
+            found.mongodb_uri, serverSelectionTimeoutMS=5000, appname="ilusia-backups-api"
         )
         try:
             async with run(app, MongoDatabase(client.get_default_database())):
@@ -91,6 +107,19 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
         openapi_url="/openapi.json" if settings.enable_docs else None,
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
+
+    @app.middleware("http")
+    async def internal_only(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """Answers only the Ilusia service, which sends the key; the log never shows it."""
+        if request.url.path not in OPEN_PATHS and not is_internal(
+            request.headers.get(INTERNAL_KEY_HEADER),
+            getattr(request.app.state, "internal_key", None),
+        ):
+            logger.warning("Refused a request without the internal key: %s", request.method)
+            return error(403, "Only the Ilusia service may call this API.")
+        return await call_next(request)
 
     @app.middleware("http")
     async def security_headers(
