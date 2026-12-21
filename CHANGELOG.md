@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Dependabot proposes updates again.** Its proposals went to `develop`, a branch this repository
+  no longer has, so none arrived; they now go to `main`, and CI runs on pushes to `main` only.
+  CONTRIBUTING says `main` is the only long-lived branch, as it is, and explains that
+  Dependabot's pip pull requests need `scripts/lock.sh` on their branch before CI passes, since
+  Dependabot does not update the lock.
+
 ## [1.0.4] - 2026-12-21
 
 ### Security
