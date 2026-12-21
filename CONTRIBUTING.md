@@ -5,8 +5,8 @@ organized.
 
 ## Branches
 
-- `develop` is where the work happens. Pull requests go to `develop`.
-- `main` has only published versions.
+- `main` is the only long-lived branch, and what the server runs.
+- Work on a short branch of your own and open the pull request to `main`.
 
 ## Getting started
 
@@ -38,6 +38,9 @@ request.
 - Pin the versions in `requirements.txt` and `requirements-dev.txt`. After changing
   `requirements.txt`, run `scripts/lock.sh` and commit `requirements.lock` with it: the container
   installs only the lock, and CI fails if it lacks a version named in `requirements.txt`.
+- Dependabot updates `requirements.txt` but not `requirements.lock`, so its pip pull requests fail
+  CI until someone checks out their branch, runs `scripts/lock.sh` and pushes the lock to it. After
+  that push Dependabot no longer rebases the branch, and `@dependabot recreate` would drop it.
 
 ## Labels
 
