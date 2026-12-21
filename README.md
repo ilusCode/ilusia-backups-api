@@ -110,6 +110,11 @@ python3.14 -m venv .venv
 MONGODB_URI=... BACKUP_FOLDER=/tmp/backups .venv/bin/uvicorn app.main:app --port 4320 --reload
 ```
 
+`requirements.txt` names the packages the API uses; `requirements.lock`, which the container
+installs, pins them and every package they need, with their hashes. After changing
+`requirements.txt`, run `scripts/lock.sh` and commit both. CI audits the lock with `pip-audit` on
+every change and every Monday.
+
 The tests use a database in memory, a temporary folder and a fake Infisical, so they need neither
 MongoDB nor keys.
 

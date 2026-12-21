@@ -35,7 +35,9 @@ request.
 - Small commits, each with one change and a message that says what it does.
 - Each change adds a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) and
   updates the [README](README.md) if it changes routes, rules or settings.
-- Pin the versions in `requirements.txt` and `requirements-dev.txt`.
+- Pin the versions in `requirements.txt` and `requirements-dev.txt`. After changing
+  `requirements.txt`, run `scripts/lock.sh` and commit `requirements.lock` with it: the container
+  installs only the lock, and CI fails if it lacks a version named in `requirements.txt`.
 
 ## Labels
 

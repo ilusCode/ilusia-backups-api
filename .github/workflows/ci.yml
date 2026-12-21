@@ -1,10 +1,14 @@
-# Runs the checks, the tests and the image build on every push and pull request.
+# Runs the checks, the tests, the image build and the audit of the dependencies on every push and
+# pull request, and every Monday, since a vulnerability may be found in a package that did not change.
 name: CI
 
 on:
   push:
     branches: [develop, main]
   pull_request:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,3 +48,28 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build --tag ilusia-backups-api:ci .
+
+  dependencies:
+    name: Dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      # Each package named in requirements.txt must be in the lock at that version: a change to
+      # requirements.txt without running scripts/lock.sh fails here.
+      - name: The lock has the versions of requirements.txt
+        run: |
+          sed -E 's/\[[^]]*\]//; s/[[:space:]]*#.*//' requirements.txt | grep -v '^$' |
+            while read -r pin; do
+              grep -qixF "$pin \\" requirements.lock ||
+                { echo "requirements.lock lacks $pin: run scripts/lock.sh"; exit 1; }
+            done
+      - run: pip install pip-audit==2.10.1
+      # Every package the container installs, at its locked version, against the known
+      # vulnerabilities.
+      - run: pip-audit --strict --require-hashes --disable-pip -r requirements.lock
