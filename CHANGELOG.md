@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-24
+
 ### Changed
 
 - **Dependencies:** FastAPI 0.168.4; for development, httpx2 2.18.2. `requirements.lock` is written
@@ -97,7 +99,8 @@ follow [Semantic Versioning](https://semver.org/).
 - GPL-3.0 license, CI workflow, contributing guide, security policy, code of conduct, issue and
   pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.4...v1.1.0
 [1.0.4]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.3...v1.0.4
