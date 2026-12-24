@@ -5,6 +5,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependencies:** FastAPI 0.168.4; for development, httpx2 2.18.2. `requirements.lock` is written
+  again with `scripts/lock.sh`.
+
 ## [1.1.1] - 2026-12-21
 
 ### Changed
