@@ -100,7 +100,7 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
 
     app = FastAPI(
         title="Ilusia backups API",
-        version="1.1.2",
+        version="1.1.3",
         lifespan=lifespan,
         docs_url="/docs" if settings.enable_docs else None,
         redoc_url=None,
