@@ -5,11 +5,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
+### Changed
 
-- **Group label.** The container carries `ilusia.group=apis`, shared by Ilusia's four APIs, so
-  they can be listed together. Compose's own `com.docker.compose.project` label keeps each API's
-  project name.
+- **The four APIs form one group in Kiri.** They share the Compose project `apis`; this one is its
+  `backups` service, with its own network on the Mac. The container keeps the name
+  `ilusia-backups-api`. The start scripts build the image, remove the container of the old project
+  once, and start it ignoring the other APIs as orphans. Never use `--remove-orphans`: it would
+  remove the others.
 
 ## [1.1.2] - 2026-12-24
 
