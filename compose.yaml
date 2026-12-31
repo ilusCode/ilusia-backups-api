@@ -9,6 +9,9 @@ services:
     # A fixed name, instead of Compose's ilusia-backups-api-api-1.
     container_name: ilusia-backups-api
     restart: unless-stopped
+    # Shared by Ilusia's four APIs, to list them together (--filter label=ilusia.group=apis).
+    labels:
+      ilusia.group: apis
     # Only this computer can reach it: the Ilusia service forwards the backups screen to it.
     ports:
       - "127.0.0.1:4320:4320"

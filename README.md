@@ -201,6 +201,9 @@ server's network and listens only on `127.0.0.1:4320`. It runs as user 1000, the
 Ilusia container, so each can read what the other writes. Then set
 `BACKUPS_API_URL: http://127.0.0.1:4320` in Ilusia's `compose.yaml`.
 
+The container carries the label `ilusia.group=apis`, shared by Ilusia's four APIs, so they can be
+listed together with `--filter label=ilusia.group=apis`.
+
 ## Development
 
 ```sh
