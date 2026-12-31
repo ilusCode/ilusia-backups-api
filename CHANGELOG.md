@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-31
+
 ### Changed
 
 - **The four APIs form one group in Kiri.** They share the Compose project `apis`; this one is its
@@ -107,7 +109,8 @@ follow [Semantic Versioning](https://semver.org/).
 - GPL-3.0 license, CI workflow, contributing guide, security policy, code of conduct, issue and
   pull request templates, and monthly dependency updates (Dependabot).
 
-[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ilusCode/ilusia-backups-api/compare/v1.0.4...v1.1.0
