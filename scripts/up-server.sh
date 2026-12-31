@@ -21,4 +21,16 @@ if [ ! -d "$BACKUP_FOLDER" ]; then
 fi
 export BACKUP_FOLDER
 
-exec "${KIRI:-kiri}" compose -f compose.yaml -f compose.server.yaml up -d --build "$@"
+KIRI="${KIRI:-kiri}"
+# The other three APIs share the «apis» project: they are not orphans of this one.
+export COMPOSE_IGNORE_ORPHANS=true
+"$KIRI" compose -f compose.yaml -f compose.server.yaml build
+
+# Until now each API was its own Compose project, named like its repository. Its container has
+# the same fixed name, so it is removed once the new image is built, just before starting it,
+# with that project's network.
+old="$("$KIRI" ps -aq --filter label=com.docker.compose.project=ilusia-backups-api)"
+[ -z "$old" ] || "$KIRI" rm -f $old
+"$KIRI" network rm ilusia-backups-api_default >/dev/null 2>&1 || true
+
+exec "$KIRI" compose -f compose.yaml -f compose.server.yaml up -d "$@"

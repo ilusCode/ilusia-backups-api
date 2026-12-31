@@ -20,4 +20,16 @@ INFISICAL_DOMAIN="$(key domain)"
 TIME_ZONE="${TIME_ZONE:-$(readlink /etc/localtime | sed 's|.*/zoneinfo/||')}"
 export INFISICAL_CLIENT_ID INFISICAL_CLIENT_SECRET INFISICAL_DOMAIN TIME_ZONE
 
-exec "${KIRI:-$HOME/.kiri/bin/kiri}" compose up -d --build "$@"
+KIRI="${KIRI:-$HOME/.kiri/bin/kiri}"
+# The other three APIs share the «apis» project: they are not orphans of this one.
+export COMPOSE_IGNORE_ORPHANS=true
+"$KIRI" compose build
+
+# Until now each API was its own Compose project, named like its repository. Its container has
+# the same fixed name, so it is removed once the new image is built, just before starting it,
+# with that project's network.
+old="$("$KIRI" ps -aq --filter label=com.docker.compose.project=ilusia-backups-api)"
+[ -z "$old" ] || "$KIRI" rm -f $old
+"$KIRI" network rm ilusia-backups-api_default >/dev/null 2>&1 || true
+
+exec "$KIRI" compose up -d "$@"

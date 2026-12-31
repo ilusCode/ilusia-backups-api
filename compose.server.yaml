@@ -2,7 +2,7 @@
 # network, as the Ilusia container does, to reach Infisical and MongoDB there, and listens only on
 # 127.0.0.1, so nothing outside the server reaches it.
 services:
-  api:
+  backups:
     network_mode: host
     ports: !reset []
     environment:

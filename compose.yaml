@@ -1,17 +1,16 @@
 # The backups API on this computer, in Kiri. Start it with scripts/up.sh, which reads the Infisical
 # keys from the macOS Keychain; they reach the container as secrets, never as files on disk.
-name: ilusia-backups-api
+# Ilusia's four APIs share the Compose project «apis», so Kiri shows them as one group. Each one
+# has its own service name and network, and the scripts ignore the other three as orphans.
+name: apis
 
 services:
-  api:
+  backups:
     build: .
     image: ilusia-backups-api
-    # A fixed name, instead of Compose's ilusia-backups-api-api-1.
+    # A fixed name, instead of Compose's apis-backups-1.
     container_name: ilusia-backups-api
     restart: unless-stopped
-    # Shared by Ilusia's four APIs, to list them together (--filter label=ilusia.group=apis).
-    labels:
-      ilusia.group: apis
     # Only this computer can reach it: the Ilusia service forwards the backups screen to it.
     ports:
       - "127.0.0.1:4320:4320"
@@ -32,6 +31,12 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+
+# Its own network on the Mac, so stopping one API never removes the network of another. On the
+# server it uses the server's network instead (compose.server.yaml).
+networks:
+  default:
+    name: ilusia-backups-api
 
 secrets:
   infisical_client_id:
