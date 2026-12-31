@@ -5,6 +5,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Group label.** The container carries `ilusia.group=apis`, shared by Ilusia's four APIs, so
+  they can be listed together. Compose's own `com.docker.compose.project` label keeps each API's
+  project name.
+
 ## [1.1.2] - 2026-12-24
 
 ### Changed
