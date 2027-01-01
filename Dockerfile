@@ -1,5 +1,5 @@
 # The backups API of Ilusia. Built and started with scripts/up.sh, or scripts/up-server.sh.
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
